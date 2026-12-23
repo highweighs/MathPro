@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-palette="graphite" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="MathPro 数学分析学习伴侣：知识树、AI 对话讲解、随堂测试、学情日历与本地会话记忆。">
+  <title>MathPro · 数学分析学习伴侣</title>
+  <link rel="icon" type="image/png" href="assets/logo-mark.png">
+  <link rel="stylesheet" href="vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <div class="bg-layer" id="bgLayer" aria-hidden="true"></div>
+  <div class="bg-veil" id="bgVeil" aria-hidden="true"></div>
+
+  <div class="app" id="app">
+    <main class="views" id="views">
+      <!-- 学习界面：左 1/4 知识树 · 中 1/2 对话 · 右 1/4 答题 -->
+      <section class="view view-learn is-active" data-view-panel="learn" aria-label="学习">
+        <aside class="pane tree-pane" id="treePane" aria-label="知识点选择">
+          <header class="pane-head">
+            <div>
+              <p class="eyebrow">MATHEMATICAL ANALYSIS</p>
+              <h1 class="pane-title">知识点</h1>
+            </div>
+            <button class="icon-btn drawer-close" id="closeTree" type="button" aria-label="收起知识点">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+            </button>
+          </header>
+
+          <div class="tree-search">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input id="treeSearch" type="search" placeholder="搜索章节或知识点" autocomplete="off" aria-label="搜索知识点">
+          </div>
+
+          <div class="tree-nav">
+            <div class="breadcrumb" id="treeBreadcrumb" aria-live="polite">全部章节</div>
+            <button class="text-btn" id="treeBack" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+              返回上级
+            </button>
+          </div>
+
+          <div class="tree-scroll" id="treeBody" role="tree" aria-label="章、节与知识点"></div>
+          <div class="tree-foot">
+            <span id="treeStats">4 章 · 20 节 · 85 个知识点</span>
+            <span class="tree-legend">点击最低级知识点开始课程</span>
+          </div>
+
+          <div class="brand-lockup" aria-label="MathPro LEARNING APP">
+            <div class="brand-plate">
+              <img src="assets/logo-full.png" alt="MathPro LEARNING APP" width="1440" height="425">
+            </div>
+          </div>
+        </aside>
+
+        <section class="pane chat-pane" aria-label="学习对话">
+          <header class="chat-head">
+            <button class="icon-btn drawer-open" id="openTree" type="button" title="知识点" aria-label="知识点">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h7"/></svg>
+            </button>
+            <button class="icon-btn" id="backBtn" type="button" title="返回空白界面" aria-label="返回">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+            <div class="chat-title">
+              <div class="chat-title-row">
+                <span class="status-dot" id="engineDot" title="讲解引擎"></span>
+                <span class="engine-label" id="engineLabel">引擎检测中</span>
+                <h2 id="chatHeading">数学分析智能体</h2>
+              </div>
+              <p class="stage-meta">
+                <span class="stage-chip" id="stageName">未选择知识点</span>
+                <span id="stageHint">从左侧选择最低级知识点，或直接提问</span>
+              </p>
+              <div class="stage-progress" aria-hidden="true"><i id="stageProgress"></i></div>
+            </div>
+            <div class="head-actions">
+              <button class="icon-btn" id="clearBtn" type="button" title="删除当前会话" aria-label="删除当前会话">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13"/></svg>
+              </button>
+              <button class="icon-btn drawer-open" id="openQuiz" type="button" title="答题区" aria-label="答题区">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5z"/><path d="M8 9h8M8 13h5"/></svg>
+              </button>
+            </div>
+          </header>
+
+          <div class="messages" id="messages" aria-live="polite"></div>
+
+          <footer class="composer">
+            <div class="composer-box">
+              <textarea id="input" rows="2" placeholder="输入数学问题；Enter 发送，Shift+Enter 换行" aria-label="输入问题"></textarea>
+              <button class="send-btn" id="sendBtn" type="button" title="发送（Enter）" aria-label="发送">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12 16-8-6 16-3-6-7-2Z"/></svg>
+              </button>
+            </div>
+            <p class="composer-hint" id="composerHint">等待阶段输入只作为翻页信号；课程中也可随时提问</p>
+          </footer>
+        </section>
+
+        <aside class="pane quiz-pane" id="quizPane" aria-label="答题区">
+          <header class="pane-head quiz-head">
+            <div>
+              <p class="eyebrow">PRACTICE</p>
+              <h2 class="pane-title">答题区</h2>
+              <p class="pane-sub" id="quizSubtitle">选择知识点后开始</p>
+            </div>
+            <button class="icon-btn drawer-close" id="closeQuiz" type="button" aria-label="收起答题区">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+            </button>
+          </header>
+
+          <div class="quiz-stats">
+            <div><span>轮次</span><strong id="statRound">—</strong></div>
+            <div><span>题数</span><strong id="statAsked">0</strong></div>
+            <div><span>正确</span><strong id="statRight">0</strong></div>
+            <div><span>错题率</span><strong id="statWrong">0%</strong></div>
+            <div><span>提示</span><strong id="statHints">0</strong></div>
+          </div>
+
+          <div class="quiz-scroll" id="quizBody"></div>
+
+          <div class="quiz-footer">
+            <p class="quiz-lock" id="quizLock">选择知识点后，讲解结束会自动出题。</p>
+            <div class="quiz-actions">
+              <button class="ghost-btn" id="hintBtn" type="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3Z"/></svg>
+                给我提示
+              </button>
+              <button class="primary-btn" id="submitBtn" type="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
+                提交答案
+              </button>
+            </div>
+          </div>
+        </aside>
+      </section>
+
+      <!-- 学情 -->
+      <section class="view view-progress" data-view-panel="progress" aria-label="学情">
+        <header class="view-head">
+          <div>
+            <p class="eyebrow">PROGRESS</p>
+            <h2>学情</h2>
+            <p>按日期回看知识点、阶段总结与答题表现</p>
+          </div>
+          <button class="ghost-btn" id="exportDay" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M8 11l4 4 4-4M5 21h14"/></svg>
+            导出当天
+          </button>
+        </header>
+
+        <div class="progress-grid">
+          <section class="card calendar-card">
+            <div class="calendar-head">
+              <button class="icon-btn" id="monthPrev" type="button" title="上个月" aria-label="上个月">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+              </button>
+              <div>
+                <h3 id="calendarTitle">—</h3>
+                <p id="calendarSummary">本月有学习记录 0 天</p>
+              </div>
+              <button class="icon-btn" id="monthNext" type="button" title="下个月" aria-label="下个月">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+              </button>
+            </div>
+            <div class="calendar-weekdays" aria-hidden="true">
+              <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
+            </div>
+            <div class="calendar-grid" id="calendarGrid" role="grid" aria-label="学习日历"></div>
+            <div class="calendar-foot">
+              <span class="dot-legend"><i></i>当日有学习记录</span>
+              <button class="text-btn" id="todayBtn" type="button">回到今天</button>
+            </div>
+          </section>
+
+          <section class="card records-card">
+            <div class="records-head">
+              <div>
+                <h3 id="dayTitle">选择日期</h3>
+                <p id="dayMeta">查看当天的学习记录</p>
+              </div>
+              <span class="tag" id="dayTag">本地数据</span>
+            </div>
+            <div class="profile-strip" id="profileStrip">
+              <div class="profile-strip-head">
+                <h4>学情分析 · 薄弱点</h4>
+                <span id="profileMeta">暂无足够数据</span>
+              </div>
+              <div class="profile-weak" id="profileWeakList"></div>
+              <p class="profile-summary" id="profileSummary"></p>
+            </div>
+            <div class="records-list" id="dayRecords">
+              <div class="empty-block">
+                <h4>暂无学习记录</h4>
+                <p>完成一个知识点的作业阶段后，会自动写入当天学习数据。</p>
+              </div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <!-- 设置 -->
+      <section class="view view-settings" data-view-panel="settings" aria-label="设置">
+        <header class="view-head settings-head">
+          <div class="settings-brand">
+            <div class="brand-plate brand-plate-wide">
+              <img src="assets/logo-full.png" alt="MathPro LEARNING APP" width="1440" height="425">
+            </div>
+            <div>
+              <p class="eyebrow">SETTINGS</p>
+              <h2>设置</h2>
+              <p>主题、字号、背景、智能体接口与学习数据</p>
+            </div>
+          </div>
+        </header>
+
+        <div class="settings-grid">
+          <section class="card">
+            <div class="card-head">
+              <h3>外观</h3>
+              <span class="tag">即时生效</span>
+            </div>
+            <div class="field">
+              <span class="field-label">背景主题</span>
+              <div class="palette-grid" id="paletteRow">
+                <button type="button" class="palette-btn" data-palette-set="graphite">
+                  <span class="palette-swatch" style="--ps-bg:#090f12;--ps-panel:#16232a;--ps-accent:#38b39a"></span><span>石墨黑</span>
+                </button>
+                <button type="button" class="palette-btn" data-palette-set="midnight">
+                  <span class="palette-swatch" style="--ps-bg:#080e1c;--ps-panel:#162340;--ps-accent:#6e8bef"></span><span>深海蓝</span>
+                </button>
+                <button type="button" class="palette-btn" data-palette-set="umber">
+                  <span class="palette-swatch" style="--ps-bg:#120d09;--ps-panel:#261d16;--ps-accent:#d9a24c"></span><span>暖夜棕</span>
+                </button>
+                <button type="button" class="palette-btn" data-palette-set="paper">
+                  <span class="palette-swatch" style="--ps-bg:#f4f2ed;--ps-panel:#f5f2ec;--ps-accent:#2f8f7e"></span><span>纸白</span>
+                </button>
+                <button type="button" class="palette-btn" data-palette-set="mist">
+                  <span class="palette-swatch" style="--ps-bg:#eceff0;--ps-panel:#eef2f4;--ps-accent:#5a7fa8"></span><span>雾灰</span>
+                </button>
+                <button type="button" class="palette-btn" data-palette-set="rosewood">
+                  <span class="palette-swatch" style="--ps-bg:#f6efee;--ps-panel:#f7eeec;--ps-accent:#c26a7e"></span><span>樱木</span>
+                </button>
+              </div>
+            </div>
+            <div class="field">
+              <span class="field-label">字号</span>
+              <div class="segmented" id="fontSeg">
+                <button type="button" data-font-set="1">标准</button>
+                <button type="button" data-font-set="1.1">大</button>
+                <button type="button" data-font-set="1.22">特大</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <h3>背景</h3>
+              <span class="tag">本机保存</span>
+            </div>
+            <p class="field-desc">上传一张图片作为应用背景，可调节模糊与遮罩强度。</p>
+            <div class="button-row">
+              <button class="ghost-btn" id="bgPick" type="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4z"/><path d="m4 15 5-5 4 4 3-3 4 4"/></svg>
+                选择图片
+              </button>
+              <button class="ghost-btn" id="bgClear" type="button">移除背景</button>
+            </div>
+            <input id="bgFile" type="file" accept="image/*" hidden>
+            <label class="field">
+              <span class="field-label">模糊 <em id="bgBlurValue">0px</em></span>
+              <input id="bgBlur" type="range" min="0" max="24" step="1" value="0">
+            </label>
+            <label class="field">
+              <span class="field-label">遮罩 <em id="bgOverlayValue">35%</em></span>
+              <input id="bgOverlay" type="range" min="0" max="90" step="1" value="35">
+            </label>
+            <p class="field-status" id="bgStatus">未设置自定义背景</p>
+          </section>
+
+          <section class="card settings-card-wide">
+            <div class="card-head">
+              <h3>智能体接入</h3>
+              <span class="tag" id="apiStateTag">未配置</span>
+            </div>
+            <p class="field-desc">兼容 OpenAI <code>/chat/completions</code>。填写服务地址、模型与 API Key 后启用 AI 补充讲解与答疑；不填写时由本地引擎完成全部流程。三个智能体共用同一接口。</p>
+            <div class="form-grid">
+              <label class="field">
+                <span class="field-label">服务地址</span>
+                <input id="apiBase" type="url" autocomplete="off" placeholder="https://api.example.com/v1">
+              </label>
+              <label class="field field-wide">
+                <span class="field-label">模型</span>
+                <div class="input-row">
+                  <input id="apiModel" type="text" autocomplete="off" placeholder="可手动填写，也可以先读取模型列表">
+                  <button class="ghost-btn" id="loadModels" type="button">读取可用模型</button>
+                </div>
+                <select id="apiModelSelect" aria-label="可用模型" hidden></select>
+                <p class="field-status" id="modelsStatus">填写服务地址与 API Key 后可读取模型列表。</p>
+              </label>
+              <label class="field field-wide">
+                <span class="field-label">API Key</span>
+                <input id="apiKey" type="password" autocomplete="off" placeholder="只保存在本机 localStorage">
+              </label>
+            </div>
+            <div class="button-row">
+              <button class="primary-btn" id="saveApi" type="button">保存接口</button>
+              <button class="ghost-btn" id="testApi" type="button">测试连接</button>
+              <button class="ghost-btn" id="clearApi" type="button">清除接口</button>
+            </div>
+            <p class="field-status" id="apiStatus">未配置模型接口，当前使用本地引擎。</p>
+          </section>
+
+          <section class="card settings-card-wide">
+            <div class="card-head">
+              <h3>学习数据</h3>
+              <span class="tag" id="dataTag">本机</span>
+            </div>
+            <p class="field-desc" id="dataSummary">正在读取本地数据…</p>
+            <div class="button-row">
+              <button class="ghost-btn" id="exportAll" type="button">导出全部数据</button>
+              <button class="ghost-btn is-danger" id="clearStudy" type="button">清空学习记录</button>
+              <button class="ghost-btn is-danger" id="factoryReset" type="button">恢复出厂设置</button>
+            </div>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <nav class="tabbar" aria-label="主导航">
+      <button class="tab is-active" type="button" data-nav="learn">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5v13Z"/><path d="M8 7h8M8 11h5"/></svg>
+        <span>学习</span>
+      </button>
+      <button class="tab" type="button" data-nav="progress">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>
+        <span>学情</span>
+      </button>
+      <button class="tab" type="button" data-nav="settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>
+        <span>设置</span>
+      </button>
+    </nav>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <div class="modal" id="modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <header class="modal-head">
+        <h2 id="modalTitle">提示</h2>
+        <button class="icon-btn" id="modalClose" type="button" aria-label="关闭">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+        </button>
+      </header>
+      <div class="modal-body" id="modalBody"></div>
+      <footer class="modal-actions" id="modalActions"></footer>
+    </div>
+  </div>
+
+  <div class="splash" id="splash" aria-label="MathPro 启动">
+    <div class="splash-inner">
+      <div class="splash-plate">
+        <img id="splashLogo" src="assets/logo-full.png" alt="MathPro LEARNING APP" width="1440" height="425">
+      </div>
+      <p class="splash-note">定理、例题、练习与学情，都在一个安静的工作台里</p>
+      <div class="splash-track"><span class="splash-bar"></span></div>
+    </div>
+  </div>
+
+  <noscript>MathPro 需要启用 JavaScript 才能运行。</noscript>
+
+  <script src="vendor/katex/katex.min.js" defer></script>
+  <script src="js/tree-data.js" defer></script>
+  <script src="js/banks.js" defer></script>
+  <script src="js/notes-ch1.js" defer></script>
+  <script src="js/notes-ch2.js" defer></script>
+  <script src="js/notes-ch3.js" defer></script>
+  <script src="js/notes-ch4.js" defer></script>
+  <script src="js/knowledge.js" defer></script>
+  <script src="js/mathfmt.js" defer></script>
+  <script src="js/storage.js" defer></script>
+  <script src="js/profile.js" defer></script>
+  <script src="js/question-history.js" defer></script>
+
+  <script src="js/api.js" defer></script>
+  <script src="js/agent.js" defer></script>
+  <script src="js/tutor.js" defer></script>
+  <script src="js/app.js" defer></script>
+</body>
+</html>

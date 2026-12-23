@@ -1,0 +1,72 @@
+{
+  "name": "mathpro",
+  "version": "2.0.0",
+  "private": true,
+  "type": "commonjs",
+  "description": "MathPro 数学分析学习伴侣：原生静态学习应用、Windows 安装包与便携版",
+  "main": "desktop/main.cjs",
+  "scripts": {
+    "test": "node tools/selftest.js && python tools/check.py",
+    "test:browser": "node tools/browser-test.js",
+    "serve": "python -m http.server 8765",
+    "desktop": "electron .",
+    "desktop:dist": "electron-builder --win",
+    "zip": "python tools/make_zip.py"
+  },
+  "build": {
+    "appId": "com.mathpro.learning",
+    "productName": "MathPro",
+    "copyright": "Copyright © 2026 MathPro",
+    "asar": true,
+    "directories": {
+      "output": "desktop/release",
+      "buildResources": "desktop"
+    },
+    "files": [
+      "index.html",
+      "css/**/*",
+      "js/**/*",
+      "assets/**/*",
+      "vendor/**/*",
+      "desktop/main.cjs",
+      "desktop/preload.cjs",
+      "desktop/icon-black.ico",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "desktop/icon-black.ico",
+      "artifactName": "MathPro-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "MathPro-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": true,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": "always",
+      "createStartMenuShortcut": true,
+      "shortcutName": "MathPro",
+      "artifactName": "MathPro-Setup-${version}.${ext}"
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.3.3",
+    "electron-builder": "^26.18.0"
+  }
+}

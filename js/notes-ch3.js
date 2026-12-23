@@ -1,0 +1,132 @@
+/* 第三章逐知识点精讲补充：定积分、微积分基本公式、积分法与定积分应用。 */
+(function (root) {
+  'use strict';
+  root.TOPIC_NOTES = Object.assign(root.TOPIC_NOTES || {}, {
+    p52: {
+      idea: String.raw`定积分问题来自“无限细分后求和”：曲边梯形面积、变速直线运动路程都可用同一套极限思想。`,
+      formula: String.raw`面积 $S=\int_a^b f(x)dx$（$f\ge0$）；路程 $s=\int_a^b v(t)dt$`,
+      example: { q: String.raw`用积分表示 $y=x^2$ 与 $x$ 轴在 $[0,1]$ 上的面积。`, a: String.raw`$S=\int_0^1x^2dx=\frac13$。` },
+      pitfall: String.raw`把面积与定积分混同：函数在 $x$ 轴下方时定积分带负号，面积要取绝对值。`,
+      takeaway: String.raw`先画图、定上下函数、写微元，再积分。`,
+    },
+    p53: {
+      idea: String.raw`定积分是黎曼和的极限。可积意味着无论怎么分、怎么取点，极限都相同。`,
+      formula: String.raw`$\int_a^bf(x)dx=\lim_{\lambda\to0}\sum_{i=1}^nf(\xi_i)\Delta x_i$`,
+      example: { q: String.raw`用定义计算 $\int_0^1x\,dx$。`, a: String.raw`等分取右端点，和 $=\frac{n(n+1)}{2n^2}\to\frac12$。` },
+      pitfall: String.raw`把定积分等同于原函数；忽略“极限与分法、取点无关”。`,
+      takeaway: String.raw`定积分是极限对象，计算时才用原函数。`,
+    },
+    p54: {
+      idea: String.raw`连续函数在闭区间上一定可积；有有限个第一类间断点的有界函数也可积。`,
+      formula: String.raw`$f\in C[a,b]\Rightarrow f$ 在 $[a,b]$ 上可积；有界且只有有限个第一类间断点也可积。`,
+      example: { q: String.raw`说明 $f(x)=\frac1x$ 在 $[1,2]$ 上可积。`, a: String.raw`$f$ 在 $[1,2]$ 连续，故可积；若区间含 $0$ 则需按瑕积分另行讨论。` },
+      pitfall: String.raw`把“有定义”当作可积；无界函数的定积分不能直接套用可积定理。`,
+      takeaway: String.raw`先看有界与连续性；无界点要转为瑕积分。`,
+    },
+    p55: {
+      idea: String.raw`定积分具有线性性、区间可加性、保号性与估值性质；这些性质常用于比较大小和证明不等式。`,
+      formula: String.raw`$\int_a^b(\alpha f+\beta g)=\alpha\int_a^bf+\beta\int_a^bg$；$\int_a^b=\int_a^c+\int_c^b$；$f\ge0\Rightarrow\int_a^bf\ge0$`,
+      example: { q: String.raw`比较 $\int_0^1x\,dx$ 与 $\int_0^1x^2dx$。`, a: String.raw`在 $(0,1)$ 上 $x>x^2$，故 $\int x>\int x^2$。` },
+      pitfall: String.raw`忽略积分区间的方向；把保号性用于无界函数。`,
+      takeaway: String.raw`比较积分先比较被积函数，再用保号性。`,
+    },
+    p56: {
+      idea: String.raw`Newton-Leibniz 公式把定积分计算转化为原函数在端点的差，是微积分的核心桥梁。`,
+      formula: String.raw`若 $F'(x)=f(x)$，则 $\int_a^bf(x)dx=F(b)-F(a)$`,
+      example: { q: String.raw`求 $\int_0^\pi\sin x\,dx$。`, a: String.raw`$[-\cos x]_0^\pi=1+1=2$。` },
+      pitfall: String.raw`原函数求错；上下限代入顺序颠倒；被积函数不连续时直接使用。`,
+      takeaway: String.raw`先求原函数，再代上限减下限；注意条件。`,
+    },
+    p57: {
+      idea: String.raw`变上限积分是被积函数的一个原函数；对变上限积分求导，等于把上限代入被积函数（再乘上限导数）。`,
+      formula: String.raw`$\Phi(x)=\int_a^xf(t)dt$，$\Phi'(x)=f(x)$；$\frac{d}{dx}\int_a^{u(x)}f(t)dt=f(u(x))u'(x)$`,
+      example: { q: String.raw`求 $\frac{d}{dx}\int_0^{x^2}\sin t\,dt$。`, a: String.raw`$=\sin(x^2)\cdot2x=2x\sin x^2$。` },
+      pitfall: String.raw`忘记乘上限导数；把积分变量与被积函数变量混淆。`,
+      takeaway: String.raw`变上限求导：上限代入、再乘上限的导数。`,
+    },
+    p58: {
+      idea: String.raw`不定积分是原函数的全体，必须带任意常数 $C$；它是求导的逆运算。`,
+      formula: String.raw`$\int f(x)dx=F(x)+C$（$F'=f$）；$\int x^ndx=\frac{x^{n+1}}{n+1}+C$（$n\ne-1$）`,
+      example: { q: String.raw`求 $\int(3x^2+2)dx$。`, a: String.raw`$=x^3+2x+C$。` },
+      pitfall: String.raw`漏写 $C$；积分公式与求导公式混用。`,
+      takeaway: String.raw`不定积分结果必须带常数，并用求导检验。`,
+    },
+    p59: {
+      idea: String.raw`换元积分法通过变量替换把复合结构化为基本积分；定积分换元必须同步更换上下限。`,
+      formula: String.raw`$\int f(\varphi(x))\varphi'(x)dx=\int f(u)du$；定积分换元后不必回代，直接换限。`,
+      example: { q: String.raw`求 $\int2x\cos(x^2)dx$。`, a: String.raw`令 $u=x^2$，$du=2xdx$，得 $\int\cos u\,du=\sin(x^2)+C$。` },
+      pitfall: String.raw`换元后漏掉 $du$；定积分换元忘记换上下限。`,
+      takeaway: String.raw`看到“内层函数 × 内层导数”就想换元。`,
+    },
+    p60: {
+      idea: String.raw`分部积分源自乘积求导公式，适用于多项式乘指数、三角、对数等乘积结构。`,
+      formula: String.raw`$\int u\,dv=uv-\int v\,du$；选择 $u$ 时优先让 $u$ 求导后变简单。`,
+      example: { q: String.raw`求 $\int xe^xdx$。`, a: String.raw`$u=x,dv=e^xdx$，得 $xe^x-e^x+C=(x-1)e^x+C$。` },
+      pitfall: String.raw`符号写反；$u,dv$ 选择不当导致越积越复杂。`,
+      takeaway: String.raw`分部积分先选 $u$，再套 $uv-\int vdu$，最后检查符号。`,
+    },
+    p61: {
+      idea: String.raw`初等函数积分通常要结合换元、分部、部分分式与三角恒等变形；没有统一公式，先识别结构。`,
+      formula: String.raw`有理函数先分解为部分分式；三角积分用恒等式降幂；根式常用三角换元。`,
+      example: { q: String.raw`求 $\int\frac{1}{x^2-1}dx$。`, a: String.raw`$\frac1{x^2-1}=\frac12(\frac1{x-1}-\frac1{x+1})$，积分得 $\frac12\ln\left|\frac{x-1}{x+1}\right|+C$。` },
+      pitfall: String.raw`直接套公式而忽略定义域；部分分式分解系数算错。`,
+      takeaway: String.raw`先分类结构，再选换元、分部或部分分式。`,
+    },
+    p62: {
+      idea: String.raw`微元法的核心是“局部线性化”：把所求量写成 $dQ=q(x)dx$，再积分得到总量。`,
+      formula: String.raw`$dQ=q(x)dx$，$Q=\int_a^bq(x)dx$`,
+      example: { q: String.raw`用微元法表示曲边梯形面积。`, a: String.raw`在 $[x,x+dx]$ 上面积微元 $dA=f(x)dx$，故 $A=\int_a^bf(x)dx$。` },
+      pitfall: String.raw`漏写 $dx$；微元选择与积分变量不一致。`,
+      takeaway: String.raw`微元法三步：选变量、写微元、定积分。`,
+    },
+    p63: {
+      idea: String.raw`定积分几何应用包括面积、旋转体体积、弧长；关键是确定上下函数与积分范围。`,
+      formula: String.raw`面积 $S=\int_a^b|f-g|dx$；绕 $x$ 轴体积 $V=\pi\int_a^bf^2dx$；弧长 $s=\int_a^b\sqrt{1+y'^2}dx$`,
+      example: { q: String.raw`求 $y=x^2$ 与 $y=x$ 围成的面积。`, a: String.raw`交点 $0,1$，$S=\int_0^1(x-x^2)dx=\frac16$。` },
+      pitfall: String.raw`不判断上下函数；旋转体体积漏乘 $\pi$ 或忘记平方。`,
+      takeaway: String.raw`几何应用先画图，再写“上减下”或圆盘微元。`,
+    },
+    p64: {
+      idea: String.raw`定积分物理应用包括变力做功、液体压力、质心等；统一思想仍是微元法。`,
+      formula: String.raw`变力做功 $W=\int_a^bF(x)dx$；抽水做功 $W=\rho g\int_a^bA(y)(h-y)dy$`,
+      example: { q: String.raw`力 $F(x)=2x$ 沿 $x$ 轴从 $0$ 到 $3$ 做功多少？`, a: String.raw`$W=\int_0^3 2x\,dx=9$。` },
+      pitfall: String.raw`坐标原点与方向设定错误；单位不统一。`,
+      takeaway: String.raw`物理应用先建坐标系，再写力的微元做功。`,
+    },
+    p65: {
+      idea: String.raw`无穷区间上的积分按极限定义；收敛与否取决于被积函数在无穷远处的衰减速度。`,
+      formula: String.raw`$\int_a^{+\infty}f(x)dx=\lim_{t\to+\infty}\int_a^tf(x)dx$；$\int_1^\infty\frac{dx}{x^p}$ 收敛 $\iff p>1$`,
+      example: { q: String.raw`判断 $\int_1^\infty\frac{dx}{x^2}$ 是否收敛。`, a: String.raw`$[ -1/x ]_1^t=1-1/t\to1$，收敛。` },
+      pitfall: String.raw`不取极限直接代无穷；把 $p$-积分收敛条件记反。`,
+      takeaway: String.raw`无穷积分先写极限，再用 $p$-积分或比较判别。`,
+    },
+    p66: {
+      idea: String.raw`无界函数的积分（瑕积分）在瑕点附近取极限；瑕点可能出现在端点或内部。`,
+      formula: String.raw`$\int_a^b f(x)dx=\lim_{\varepsilon\to0^+}\int_{a+\varepsilon}^bf(x)dx$（$a$ 为瑕点）；$\int_0^1\frac{dx}{x^p}$ 收敛 $\iff p<1$`,
+      example: { q: String.raw`计算 $\int_0^1\frac{dx}{\sqrt x}$。`, a: String.raw`$[2\sqrt x]_\varepsilon^1=2-2\sqrt\varepsilon\to2$，收敛。` },
+      pitfall: String.raw`看到分母趋于零就判发散；忽略瑕点位置。`,
+      takeaway: String.raw`瑕积分先找瑕点，再按极限定义计算。`,
+    },
+    p67: {
+      idea: String.raw`无穷区间积分常用比较判别法与极限比较法；与 $p$-积分比较是最常用的套路。`,
+      formula: String.raw`$0\le f\le g$ 且 $\int g$ 收敛 $\Rightarrow\int f$ 收敛；$f\sim\frac1{x^p}$ 时按 $p>1$ 判收敛。`,
+      example: { q: String.raw`判断 $\int_1^\infty\frac{dx}{x^2+1}$。`, a: String.raw`$\frac1{x^2+1}\le\frac1{x^2}$，而 $\int_1^\infty x^{-2}dx$ 收敛，故原积分收敛。` },
+      pitfall: String.raw`比较方向写反；忽略被积函数非负的前提。`,
+      takeaway: String.raw`找主部、与 $p$-积分比较、再下结论。`,
+    },
+    p68: {
+      idea: String.raw`无界函数积分同样用比较判别；在瑕点附近与 $\frac1{(x-a)^p}$ 比较，收敛条件是 $p<1$。`,
+      formula: String.raw`瑕点 $a$ 处 $f(x)\sim\frac1{(x-a)^p}$：$p<1$ 收敛，$p\ge1$ 发散。`,
+      example: { q: String.raw`判断 $\int_0^1\frac{dx}{\sqrt{x(1-x)}}$。`, a: String.raw`两个瑕点 $0,1$ 处均与 $x^{-1/2}$ 同阶，$p=1/2<1$，故收敛。` },
+      pitfall: String.raw`只检查一个瑕点；把无穷区间的 $p>1$ 条件套到瑕积分。`,
+      takeaway: String.raw`瑕积分与无穷积分的 $p$ 条件方向相反，注意区分。`,
+    },
+    p69: {
+      idea: String.raw`Γ 函数把阶乘推广到实数：$\Gamma(s)=\int_0^\infty x^{s-1}e^{-x}dx$，满足递推 $\Gamma(s+1)=s\Gamma(s)$。`,
+      formula: String.raw`$\Gamma(s+1)=s\Gamma(s)$，$\Gamma(n+1)=n!$，$\Gamma(1/2)=\sqrt\pi$`,
+      example: { q: String.raw`求 $\Gamma(5)$。`, a: String.raw`$\Gamma(5)=4!=24$。` },
+      pitfall: String.raw`把 $\Gamma(n)$ 与 $n!$ 的对应关系错写成 $\Gamma(n)=n!$；忽略收敛域 $s>0$。`,
+      takeaway: String.raw`记住递推关系，阶乘与半整数值是常考点。`,
+    }
+  });
+})(typeof window !== 'undefined' ? window : globalThis);
